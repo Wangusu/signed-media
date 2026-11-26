@@ -1,26 +1,863 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --sm-black: #09070c;
+  --sm-white: #f2eef3;
+  --sm-muted: rgba(242, 238, 243, 0.72);
+  --sm-purple: #672f80;
+  --sm-magenta: #a52aa8;
+  --sm-lilac: #d6a5d7;
+  --sm-frame-border: rgba(255, 255, 255, 0.82);
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* {
+  box-sizing: border-box;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html,
+body {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  overflow: hidden;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--sm-black);
+  color: var(--sm-white);
+  /* REMOVE: font-family: Arial, Helvetica, sans-serif; */
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  color: inherit;
+  font: inherit;
+}
+
+a {
+  color: inherit;
+}
+
+/* Full-bleed image sits behind the smaller framed website window. */
+.page-backdrop {
+  position: relative;
+  display: grid;
+  width: 100%;
+  height: 100svh;
+  min-height: 0;
+  place-items: center;
+  overflow: hidden;
+  padding: clamp(18px, 5.5vh, 58px) clamp(18px, 5vw, 76px);
+  isolation: isolate;
+  background-color: #080a0d; /* Fallback if video fails to load */
+}
+
+/* 1. The Video sits at the very back */
+.page-backdrop-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -3; /* Put it behind everything */
+  pointer-events: none;
+}
+
+/* 2. The Gradients sit on top of the video */
+.page-backdrop::before {
+  position: absolute;
+  inset: 0;
+  content: "";
+  z-index: -2;
+  background: 
+    linear-gradient(90deg, rgba(3, 5, 8, 0.66), rgba(3, 5, 8, 0.24) 48%, rgba(3, 5, 8, 0.62)),
+    linear-gradient(180deg, rgba(2, 4, 7, 0.30), rgba(2, 4, 7, 0.62));
+}
+
+/* 3. The Vignette (radial shadow) */
+.page-backdrop::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 45%, transparent 20%, rgba(0, 0, 0, 0.34) 100%);
+}
+
+/* The framed window: deliberately smaller than the browser viewport. */
+.site-frame {
+  position: relative;
+  display: grid;
+  z-index: 10;
+  grid-template-rows: auto minmax(0, 1fr) 54px;
+  width: min(100%, 1480px);
+  height: min(78svh, 760px);
+  min-height: 0;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid var(--sm-frame-border);
+  border-radius: 14px;
+  background: rgba(10, 13, 18, 0.20);
+  box-shadow:
+    0 24px 90px rgba(0, 0, 0, 0.34),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 0 45px rgba(255, 255, 255, 0.035);
+  backdrop-filter: blur(13px) saturate(125%);
+  -webkit-backdrop-filter: blur(13px) saturate(125%);
+}
+
+.site-frame::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  content: "";
+  pointer-events: none;
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.075), transparent 38%, rgba(255, 255, 255, 0.025)),
+    rgba(8, 10, 14, 0.08);
+}
+
+
+/* Shared page-content viewport. Each route renders only its own content here. */
+.site-page-content {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+
+.site-page-content::-webkit-scrollbar {
+  display: none;
+}
+
+/* Shared footer occupies its own row, so page content never sits underneath it. */
+.site-footer {
+  position: relative;
+  z-index: 5;
+  min-width: 0;
+  min-height: 54px;
+  border-top: 1px solid rgba(255, 255, 255, 0.10);
+}
+
+/* Header */
+.site-header {
+  position: relative;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 22px;
+  min-width: 0;
+  min-height: 58px;
+  padding: 0 clamp(22px, 3.2vw, 48px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.brand-mark {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex: 0 0 auto;
+
+  width: 128px;
+  height: 42px;
+
+  padding: 0;
+  margin: 0;
+
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  overflow: visible;
+}
+
+.brand-logo {
+  display: block;
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
+  object-position: left center;
+
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+.desktop-nav {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: clamp(20px, 3vw, 42px);
+  margin-left: auto;
+}
+
+.desktop-nav a,
+.mobile-nav a {
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 1.4px;
+  text-decoration: none;
+  transition: color 180ms ease, opacity 180ms ease;
+}
+
+.desktop-nav a:hover,
+.mobile-nav a:hover {
+  color: #fff;
+  opacity: 0.72;
+}
+
+.mobile-menu-button {
+  display: none;
+  flex: 0 0 auto;
+  width: 36px;
+  height: 36px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(255, 255, 255, 0.42);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.07);
+  color: #fff;
+  cursor: pointer;
+}
+
+.mobile-nav {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 16px;
+  display: flex;
+  min-width: 174px;
+  flex-direction: column;
+  gap: 19px;
+  padding: 20px;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 10px;
+  background: rgba(7, 9, 13, 0.88);
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.35);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+
+.hero-logo {
+  display: flex;
+  width: min(100%, 420px);
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.hero-logo-image {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 150px;
+  object-fit: contain;
+  object-position: left center;
+  background: transparent;
+}
+
+/* Main two-column composition */
+.experience-layout {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr);
+  align-items: center;
+  gap: clamp(28px, 5vw, 76px);
+  min-height: 0;
+  min-height: 100%;
+  padding: 28px clamp(28px, 4.5vw, 68px) 28px;
+}
+
+.intro-panel {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.hero-title {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  margin: 0;
+  color: #fff;
+  font-size: clamp(48px, 5.6vw, 82px);
+  font-weight: 800;
+  letter-spacing: -0.075em;
+  line-height: 0.88;
+}
+
+.hero-title__signed {
+  display: block;
+  font-weight: 850;
+}
+
+.hero-title__media {
+  display: block;
+  margin-top: 7px;
+  color: rgba(255, 255, 255, 0.94);
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 0.68em;
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: -0.055em;
+}
+
+.hero-tagline {
+  margin: 17px 0 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  line-height: 1.5;
+}
+
+.intro-copy {
+  width: min(100%, 470px);
+  margin-top: 24px;
+  color: rgba(255, 255, 255, 0.83);
+  font-size: clamp(10px, 0.85vw, 12px);
+  font-weight: 400;
+  line-height: 1.7;
+  text-align: left;
+  text-shadow: 0 1px 12px rgba(0, 0, 0, 0.42);
+}
+
+.intro-copy p {
+  margin: 0 0 10px;
+}
+
+.intro-copy p:last-child {
+  margin-bottom: 0;
+}
+
+.intro-copy strong {
+  color: #fff;
+  font-weight: 700;
+}
+
+/* Three-card carousel stays intact at every breakpoint. */
+.projects-panel {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  gap: 17px;
+}
+
+.projects-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 0 4px;
+}
+
+.projects-heading h2 {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+}
+
+.projects-heading span {
+  color: rgba(255, 255, 255, 0.64);
+  font-size: 8px;
+  letter-spacing: 1.2px;
+}
+
+.carousel-row {
+  display: grid;
+  grid-template-columns: 34px minmax(0, 1fr) 34px;
+  align-items: center;
+  gap: clamp(5px, 1vw, 14px);
+  min-width: 0;
+}
+
+.project-stage {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.12fr) minmax(0, 0.82fr);
+  align-items: center;
+  gap: clamp(6px, 1.1vw, 16px);
+}
+
+.project-card {
+  position: relative;
+  width: 100%;
+  height: clamp(150px, 31vh, 320px);
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.30);
+  border-radius: 13px;
+  background-color: #292630;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.30);
+  transform-origin: center center;
+}
+
+.project-card--active {
+  border-color: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.40);
+}
+
+.project-card__image {
+  position: absolute;
+  inset: 0;
+  background-position: center;
+  background-size: cover;
+  transition: transform 700ms ease;
+}
+
+.project-card--active:hover .project-card__image {
+  transform: scale(1.04);
+}
+
+.project-card__shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(4, 5, 8, 0.02) 35%,
+    rgba(4, 5, 8, 0.20) 60%,
+    rgba(4, 5, 8, 0.82) 100%
+  );
+}
+
+.project-card__content {
+  position: absolute;
+  right: 11px;
+  bottom: 13px;
+  left: 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.project-card__number {
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+}
+
+.project-card__content h3 {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(9px, 0.95vw, 13px);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.project-card__content p {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.76);
+  font-size: 8px;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+}
+
+.carousel-arrow {
+  display: grid;
+  width: 34px;
+  height: 42px;
+  place-items: center;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.94);
+  cursor: pointer;
+  transition: background 180ms ease, transform 180ms ease, opacity 180ms ease;
+}
+
+.carousel-arrow:hover {
+  background: rgba(255, 255, 255, 0.10);
+  transform: scale(1.08);
+}
+
+.carousel-counter {
+  align-self: center;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 9px;
+  letter-spacing: 2px;
+  text-align: center;
+}
+
+.carousel-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 16px;
+}
+
+/* Social icons at bottom-left, as in the new reference. */
+.social-rail {
+  position: absolute;
+  z-index: 4;
+  bottom: 22px;
+  left: clamp(28px, 4.5vw, 68px);
+  display: flex;
+  align-items: center;
+  gap: 17px;
+}
+
+.social-rail a {
+  display: grid;
+  width: 22px;
+  height: 22px;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.88);
+  transition: color 180ms ease, transform 180ms ease;
+}
+
+.social-rail a:hover {
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+/* Small white action tab overlaps the lower-right frame edge. */
+.frame-cta {
+  position: absolute;
+  z-index: 5;
+  right: 0;
+  bottom: 0;
+  display: inline-flex;
+  min-width: 190px;
+  min-height: 54px;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 0 25px;
+  border: 0;
+  border-top-left-radius: 13px;
+  background: #f4f1f2;
+  color: #17131a;
+  font-size: 11px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 180ms ease, gap 180ms ease;
+}
+
+.frame-cta:hover {
+  gap: 22px;
+  background: #fff;
+}
+
+/* Tablet: preserve the framed split layout, tighten spacing. */
+@media (max-width: 1050px) and (min-width: 701px) {
+  .site-frame {
+    width: 94%;
+    height: 82svh;
+  }
+
+  .experience-layout {
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+    gap: 22px;
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+
+  .hero-title {
+    font-size: clamp(42px, 5.2vw, 62px);
+  }
+
+  .intro-copy {
+    font-size: 10px;
+  }
+
+  .carousel-row {
+    grid-template-columns: 26px minmax(0, 1fr) 26px;
+    gap: 3px;
+  }
+
+  .project-stage {
+    gap: 5px;
+  }
+}
+
+/* Portrait phones: same frame and three-card hierarchy, stacked vertically. */
+@media (max-width: 700px) {
+  .page-backdrop {
+    padding: 8px;
+    background-position: center;
+  }
+
+  .site-frame {
+    width: 100%;
+    height: calc(100svh - 16px);
+    border-radius: 11px;
+    grid-template-rows: 48px minmax(0, 1fr) 43px;
+    backdrop-filter: blur(9px) saturate(125%);
+    -webkit-backdrop-filter: blur(9px) saturate(125%);
+  }
+
+  .site-header {
+    min-height: 48px;
+    padding: 0 17px;
+  }
+
+  .site-footer {
+    min-height: 43px;
+  }
+
+  .brand-mark {
+    width: 105px;
+    height: 34px;
+  }
+
+  .desktop-nav {
+    display: none;
+  }
+
+  .mobile-menu-button {
+    display: flex;
+    width: 33px;
+    height: 33px;
+  }
+
+  .experience-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: minmax(0, 0.96fr) minmax(0, 1.04fr);
+    gap: 5px;
+    min-height: 100%;
+    padding: 12px 17px 16px;
+  }
+
+  .intro-panel {
+    justify-content: center;
+    align-items: flex-start;
+    min-height: 0;
+    padding: 0 3px;
+  }
+
+  .hero-logo {
+    width: min(100%, 300px);
+  }
+
+  .hero-logo-image {
+    max-height: 92px;
+  }
+
+  .hero-tagline {
+    margin-top: 11px;
+    font-size: 7px;
+    letter-spacing: 2px;
+  }
+
+  .intro-copy {
+    width: 100%;
+    max-width: 520px;
+    margin-top: 13px;
+    font-size: clamp(9px, 2.55vw, 10.5px);
+    line-height: 1.43;
+  }
+
+  .intro-copy p {
+    margin-bottom: 5px;
+  }
+
+  .projects-panel {
+    justify-content: center;
+    gap: 9px;
+    min-height: 0;
+  }
+
+  .projects-heading {
+    padding: 0 2px;
+  }
+
+  .projects-heading h2 {
+    font-size: 8px;
+    letter-spacing: 1.5px;
+  }
+
+  .projects-heading span {
+    font-size: 7px;
+  }
+
+  .carousel-row {
+    grid-template-columns: 22px minmax(0, 1fr) 22px;
+    gap: 2px;
+  }
+
+  .project-stage {
+    grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.12fr) minmax(0, 0.82fr);
+    gap: 5px;
+  }
+
+  .project-card {
+    height: clamp(112px, 22svh, 165px);
+    border-radius: 8px;
+  }
+
+  .project-card__content {
+    right: 6px;
+    bottom: 8px;
+    left: 6px;
+    gap: 4px;
+  }
+
+  .project-card__number {
+    font-size: 6px;
+    letter-spacing: 0.8px;
+  }
+
+  .project-card__content h3 {
+    font-size: clamp(7px, 2vw, 9px);
+    line-height: 1.2;
+  }
+
+  .project-card__content p {
+    font-size: 6px;
+    letter-spacing: 0.2px;
+  }
+
+  .carousel-arrow {
+    width: 22px;
+    height: 34px;
+  }
+
+  .carousel-counter {
+    font-size: 8px;
+  }
+
+  .social-rail {
+    bottom: 12px;
+    left: 17px;
+    gap: 13px;
+  }
+
+  .social-rail a {
+    width: 19px;
+    height: 19px;
+  }
+
+  .frame-cta {
+    min-width: 132px;
+    min-height: 43px;
+    gap: 9px;
+    padding: 0 13px;
+    font-size: 9px;
+    border-top-left-radius: 10px;
+  }
+}
+
+/* Short screens: compress the same composition rather than creating scroll. */
+@media (max-height: 680px) and (min-width: 701px) {
+  .page-backdrop {
+    padding-top: 18px;
+    padding-bottom: 18px;
+  }
+
+  .site-frame {
+    height: 88svh;
+  }
+
+  .experience-layout {
+    padding-top: 15px;
+    padding-bottom: 24px;
+  }
+
+  .hero-title {
+    font-size: clamp(40px, 5vw, 64px);
+  }
+
+  .intro-copy {
+    margin-top: 16px;
+    line-height: 1.5;
+  }
+
+  .projects-panel {
+    gap: 10px;
+  }
+
+  .project-card {
+    height: 27svh;
+  }
+}
+
+@media (max-height: 650px) and (max-width: 700px) {
+  .site-header {
+    min-height: 42px;
+  }
+
+  .site-frame {
+    grid-template-rows: 42px minmax(0, 1fr) 43px;
+  }
+
+  .experience-layout {
+    padding-top: 7px;
+    padding-bottom: 12px;
+  }
+
+  .hero-logo {
+    width: min(100%, 250px);
+  }
+
+  .hero-logo-image {
+    max-height: 72px;
+  }
+
+  .hero-tagline {
+    margin-top: 7px;
+    font-size: 6px;
+  }
+
+  .intro-copy {
+    margin-top: 8px;
+    font-size: 8.5px;
+    line-height: 1.3;
+  }
+
+  .projects-panel {
+    gap: 6px;
+  }
+
+  .project-card {
+    height: 19svh;
+    min-height: 96px;
+  }
+
+  .frame-cta {
+    min-height: 38px;
+  }
+
+  .social-rail {
+    bottom: 9px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Add this to the bottom of globals.css */
+.experience-layout.layout-single {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+}
+
+.experience-layout.layout-single .projects-panel {
+  width: 100%;
+  max-width: 1000px; /* Prevents the cards from becoming too wide */
 }

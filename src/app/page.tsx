@@ -1,69 +1,134 @@
-import Image from "next/image";
+"use client";
+
+import { useState } from "react";
+import { motion } from "motion/react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+
+const projects = [
+  { id: "01", category: "MUSIC & CULTURE", type: "Documentary / Music", image: "/projects/project-01.jpg", fallback: "#34233b" },
+  { id: "02", category: "DANCE & MOVEMENT", type: "Dance / Performance", image: "/projects/project-02.jpg", fallback: "#263544" },
+  { id: "03", category: "SOCIETY & CULTURE", type: "Documentary / Society", image: "/projects/project-03.jpg", fallback: "#40302c" },
+  { id: "04", category: "LIVE PERFORMANCE", type: "Live / Music", image: "/projects/project-04.jpg", fallback: "#3a2837" },
+  { id: "05", category: "ART & CREATIVITY", type: "Arts / Culture", image: "/projects/project-05.jpg", fallback: "#303849" },
+  { id: "06", category: "INTERNATIONAL STORIES", type: "Film / Documentary", image: "/projects/project-06.jpg", fallback: "#443329" },
+];
 
 export default function Home() {
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  const moveCarousel = (direction: number) => {
+    setActiveIndex(
+      (current) => (current + direction + projects.length) % projects.length
+    );
+  };
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.tsx
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
+    <div className="experience-layout">
+      {/* Kept the intro-panel, but removed the logo image from inside it */}
+      <section className="intro-panel" id="home">
+        
+        <p className="hero-tagline">STORIES THAT MOVE CULTURE</p>
+
+        <div className="intro-copy" id="about">
+          <p>
+            <strong>SIGNED MEDIA was founded in 2008.</strong>{" "}
+            With its artistic high-end productions of music and culture,
+            as well as socio-political documentary series, shows, televised
+            concerts, ballets, and dance battles, it has established itself
+            in the German-speaking realm (Germany, Austria, Switzerland)
+            and France as one of the preferred partners for public-sector
+            clients of German and German/French broadcasters ZDF, SWR, NDR,
+            WDR and ARTE.
+          </p>
+
+          <p>
+            Since its formation, SIGNED has established itself in Germany
+            and France as a leader in the field of factual tv programmes
+            and documentary films about music and dance – from rap to
+            classical, from breakdance to ballet, from underground to fine art.
           </p>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+      </section>
+
+      <section
+        className="projects-panel"
+        id="projects"
+        aria-label="Selected projects"
+      >
+        <div className="projects-heading">
+          <h2>SELECTED PROJECTS</h2>
+          <span>EXPLORE OUR WORK</span>
         </div>
-      </main>
+
+        <div className="carousel-row">
+          <button
+            type="button"
+            className="carousel-arrow"
+            aria-label="Previous project"
+            onClick={() => moveCarousel(-1)}
+          >
+            <ChevronLeft size={25} strokeWidth={1.7} />
+          </button>
+
+          <div className="project-stage" aria-live="polite">
+            {[-1, 0, 1].map((offset) => {
+              const index =
+                (activeIndex + offset + projects.length) % projects.length;
+              const project = projects[index];
+              const isActive = offset === 0;
+
+              return (
+                <motion.article
+                  key={project.id}
+                  className={`project-card ${isActive ? "project-card--active" : ""}`}
+                  role="group"
+                  aria-label={`${project.category}, project ${project.id}`}
+                  initial={false}
+                  animate={{
+                    opacity: isActive ? 1 : 0.55,
+                    scale: isActive ? 1 : 0.88,
+                    y: isActive ? 0 : 12,
+                    filter: isActive ? "blur(0px)" : "blur(2.5px)",
+                  }}
+                  transition={{ type: "spring", stiffness: 145, damping: 23 }}
+                  style={{ zIndex: isActive ? 2 : 1 }}
+                >
+                  <div
+                    className="project-card__image"
+                    style={{
+                      backgroundImage: `url("${project.image}")`,
+                      backgroundColor: project.fallback,
+                    }}
+                  />
+                  <div className="project-card__shade" />
+                  <div className="project-card__content">
+                    <span className="project-card__number">
+                      PROJECT {project.id}
+                    </span>
+                    <h3>{project.category}</h3>
+                    <p>{project.type}</p>
+                  </div>
+                </motion.article>
+              );
+            })}
+          </div>
+
+          <button
+            type="button"
+            className="carousel-arrow"
+            aria-label="Next project"
+            onClick={() => moveCarousel(1)}
+          >
+            <ChevronRight size={25} strokeWidth={1.7} />
+          </button>
+        </div>
+
+        <div className="carousel-footer">
+          <span className="carousel-counter">
+            {String(activeIndex + 1).padStart(2, "0")} / {String(projects.length).padStart(2, "0")}
+          </span>
+        </div>
+      </section>
     </div>
   );
 }
