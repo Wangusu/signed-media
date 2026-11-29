@@ -1,0 +1,552 @@
+/*
+ * About Us — vertical team profile slider.
+ * Every selector is scoped to .team-slider / .team-card so nothing leaks into the
+ * rest of the site. Colours, type scale, radii and spacing mirror the homepage
+ * (.experience-layout, .project-card, .hero-tagline, .intro-copy).
+ */
+
+.team-slider {
+  --team-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --team-duration: 900ms;
+
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(150px, 0.3fr) minmax(0, 1fr);
+  align-items: stretch;
+  gap: clamp(24px, 4vw, 64px);
+  height: 100%;
+  min-height: 420px;
+  padding: 28px clamp(28px, 4.5vw, 68px);
+}
+
+/* ---------- Left editorial column ---------- */
+
+.team-slider__intro {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 34px;
+}
+
+.team-slider__heading {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.team-slider__eyebrow {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: 3px;
+  line-height: 1.5;
+}
+
+.team-slider__count {
+  display: flex;
+  align-items: flex-end;
+  gap: 10px;
+  margin: 18px 0 0;
+}
+
+.team-slider__count-current {
+  display: block;
+  height: 1em;
+  overflow: hidden;
+  color: #fff;
+  font-size: clamp(52px, 5.6vw, 84px);
+  font-weight: 400;
+  letter-spacing: -0.06em;
+  line-height: 1;
+}
+
+.team-slider__count-current > span {
+  display: block;
+  animation: team-count-from-below 700ms var(--team-ease);
+}
+
+.team-slider__count[data-direction="prev"] .team-slider__count-current > span {
+  animation-name: team-count-from-above;
+}
+
+.team-slider__count-total {
+  padding-bottom: 0.7em;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 10px;
+  letter-spacing: 2px;
+}
+
+.team-slider__rule {
+  display: block;
+  width: 34px;
+  height: 1px;
+  margin: 20px 0 18px;
+  background: rgba(255, 255, 255, 0.62);
+}
+
+.team-slider__subtitle {
+  max-width: 18ch;
+  margin: 0;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 8px;
+  letter-spacing: 2.4px;
+  line-height: 2;
+}
+
+/* Navigator: previous / next arrows. */
+.team-slider__controls {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.team-slider__arrow {
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.94);
+  cursor: pointer;
+  transition: background 180ms ease, border-color 180ms ease, transform 180ms ease;
+}
+
+.team-slider__arrow:hover {
+  border-color: rgba(255, 255, 255, 0.72);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.team-slider__arrow:first-child:hover {
+  transform: translateY(-2px);
+}
+
+.team-slider__arrow:last-child:hover {
+  transform: translateY(2px);
+}
+
+
+
+
+
+
+/* ---------- Stage & layered cards ---------- */
+
+.team-slider__stage {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  container-type: size;
+  perspective: 1500px;
+  perspective-origin: 50% 50%;
+  outline: none;
+  touch-action: pan-x;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.team-slider__stage:focus-visible::after {
+  position: absolute;
+  inset: -6px;
+  content: "";
+  pointer-events: none;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  border-radius: 16px;
+}
+
+.team-card {
+  /* Layer geometry; overridden per data-offset below. Y is a % of the card's own height. */
+  --y: 0%;
+  --z: 0px;
+  --rx: 0deg;
+  --s: 1;
+
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  grid-template-columns: 42% minmax(0, 1fr);
+  width: min(100cqw, 880px, 58cqh * 2.6);
+  height: 58cqh;
+  overflow: hidden;
+  container-type: inline-size;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 13px;
+  background:
+    linear-gradient(115deg, rgba(255, 255, 255, 0.06), transparent 42%),
+    #110f15;
+  box-shadow: 0 16px 44px rgba(0, 0, 0, 0.3);
+  opacity: 1;
+  filter: blur(0) brightness(1);
+  transform: translate3d(-50%, calc(-50% + var(--y)), var(--z)) rotateX(var(--rx)) scale(var(--s));
+  transform-origin: 50% 50%;
+  transition:
+    transform var(--team-duration) var(--team-ease),
+    opacity 700ms ease,
+    filter 700ms ease,
+    border-color 500ms ease,
+    box-shadow 500ms ease;
+  animation: team-card-enter 700ms ease;
+  will-change: transform, opacity;
+}
+
+.team-card[data-offset="0"] {
+  z-index: 5;
+  border-color: rgba(255, 255, 255, 0.72);
+  box-shadow: 0 22px 55px rgba(0, 0, 0, 0.42);
+}
+
+.team-card[data-offset="-1"],
+.team-card[data-offset="1"] {
+  z-index: 4;
+  opacity: 0.85;
+  filter: blur(1px) brightness(0.72);
+  cursor: pointer;
+}
+
+.team-card[data-offset="-2"],
+.team-card[data-offset="2"] {
+  z-index: 3;
+  opacity: 0.42;
+  filter: blur(2px) brightness(0.5);
+  cursor: pointer;
+}
+
+.team-card[data-offset="-3"],
+.team-card[data-offset="3"] {
+  z-index: 2;
+  opacity: 0;
+  filter: blur(3px) brightness(0.4);
+  pointer-events: none;
+}
+
+/*
+ * Above the active card the outer (top) edge tips towards the viewer, below it the
+ * outer (bottom) edge does — the curved, layered stack from the reference.
+ */
+.team-card[data-offset="-1"] { --y: -38%; --z: -90px;  --rx: -22deg; --s: 0.86; }
+.team-card[data-offset="1"]  { --y: 38%;  --z: -90px;  --rx: 22deg;  --s: 0.86; }
+.team-card[data-offset="-2"] { --y: -64%; --z: -180px; --rx: -38deg; --s: 0.74; }
+.team-card[data-offset="2"]  { --y: 64%;  --z: -180px; --rx: 38deg;  --s: 0.74; }
+.team-card[data-offset="-3"] { --y: -82%; --z: -260px; --rx: -48deg; --s: 0.64; }
+.team-card[data-offset="3"]  { --y: 82%;  --z: -260px; --rx: 48deg;  --s: 0.64; }
+
+/* ---------- Card: image left ---------- */
+
+.team-card__media {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+  background-color: #292630;
+}
+
+.team-card__image {
+  object-fit: cover;
+  transform: scale(1.08);
+  transition: transform 1400ms var(--team-ease);
+  pointer-events: none;
+}
+
+.team-card[data-offset="0"] .team-card__image {
+  transform: scale(1);
+}
+
+.team-card[data-offset="0"]:hover .team-card__image {
+  transform: scale(1.03);
+}
+
+.team-card__placeholder {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  color: rgba(242, 238, 243, 0.42);
+  background:
+    radial-gradient(circle at 50% 38%, rgba(214, 165, 215, 0.14), transparent 62%),
+    linear-gradient(160deg, rgba(103, 47, 128, 0.42), rgba(9, 7, 12, 0.9));
+}
+
+.team-card__placeholder span {
+  font-size: 7px;
+  font-weight: 600;
+  letter-spacing: 2px;
+}
+
+/* ---------- Card: information right ---------- */
+
+.team-card__info {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  padding: clamp(14px, 6cqi, 52px);
+}
+
+.team-card__info > * {
+  transition:
+    opacity 600ms ease,
+    transform 800ms var(--team-ease);
+}
+
+.team-card:not([data-offset="0"]) .team-card__info > * {
+  opacity: 0.55;
+  transform: translateY(8px);
+}
+
+.team-card[data-offset="0"] .team-card__info > :nth-child(1) { transition-delay: 120ms; }
+.team-card[data-offset="0"] .team-card__info > :nth-child(2) { transition-delay: 180ms; }
+.team-card[data-offset="0"] .team-card__info > :nth-child(3) { transition-delay: 240ms; }
+.team-card[data-offset="0"] .team-card__info > :nth-child(4) { transition-delay: 290ms; }
+.team-card[data-offset="0"] .team-card__info > :nth-child(5) { transition-delay: 340ms; }
+
+.team-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0 0 clamp(8px, 2.4cqi, 18px);
+  font-size: clamp(7px, 1.05cqi, 9px);
+  font-weight: 700;
+  letter-spacing: 1.6px;
+  line-height: 1.4;
+}
+
+.team-card__number {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.team-card__department {
+  padding-left: 12px;
+  border-left: 1px solid rgba(255, 255, 255, 0.3);
+  color: var(--sm-lilac);
+  text-transform: uppercase;
+}
+
+.team-card__name {
+  margin: 0;
+  color: #fff;
+  font-size: clamp(15px, 4.1cqi, 34px);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+  overflow-wrap: anywhere;
+}
+
+.team-card__role {
+  margin: clamp(6px, 1.2cqi, 10px) 0 0;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: clamp(7px, 1.15cqi, 10px);
+  font-weight: 600;
+  letter-spacing: 1.6px;
+  line-height: 1.5;
+  text-transform: uppercase;
+}
+
+.team-card__rule {
+  display: block;
+  width: 28px;
+  height: 1px;
+  margin: clamp(10px, 2.6cqi, 22px) 0;
+  background: rgba(255, 255, 255, 0.42);
+}
+
+.team-card__bio {
+  display: -webkit-box;
+  max-width: 46ch;
+  margin: 0;
+  overflow: hidden;
+  color: rgba(255, 255, 255, 0.83);
+  font-size: clamp(9px, 1.6cqi, 13px);
+  line-height: 1.7;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  line-clamp: 4;
+}
+
+.team-slider__sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Motion ---------- */
+
+@keyframes team-card-enter {
+  from {
+    opacity: 0;
+  }
+}
+
+@keyframes team-count-from-below {
+  from {
+    opacity: 0;
+    transform: translateY(70%);
+  }
+}
+
+@keyframes team-count-from-above {
+  from {
+    opacity: 0;
+    transform: translateY(-70%);
+  }
+}
+
+/* ---------- Tablet: same split, tighter spacing ---------- */
+
+@media (max-width: 1050px) and (min-width: 701px) {
+  .team-slider {
+    grid-template-columns: minmax(120px, 0.26fr) minmax(0, 1fr);
+    gap: 22px;
+    padding-right: 24px;
+    padding-left: 24px;
+  }
+
+  .team-slider__count-current {
+    font-size: clamp(44px, 5.4vw, 60px);
+  }
+
+  .team-card {
+    width: min(100cqw, 58cqh * 2.3);
+  }
+}
+
+/* ---------- Phones: navigator moves above the stage; cards keep image-left / text-right ---------- */
+
+@media (max-width: 700px) {
+  .team-slider {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr);
+    gap: 8px;
+    min-height: 440px;
+    padding: 12px 17px 16px;
+  }
+
+  .team-slider__intro {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 0 3px;
+  }
+
+  .team-slider__eyebrow {
+    font-size: 7px;
+    letter-spacing: 2px;
+  }
+
+  .team-slider__count {
+    gap: 6px;
+    margin-top: 6px;
+  }
+
+  .team-slider__count-current {
+    font-size: 40px;
+  }
+
+  .team-slider__count-total {
+    font-size: 8px;
+  }
+
+  .team-slider__rule,
+  .team-slider__subtitle {
+    display: none;
+  }
+
+  .team-slider__controls {
+    flex-direction: row;
+    gap: 4px;
+  }
+
+
+  .team-slider__arrow {
+    width: 32px;
+    height: 32px;
+  }
+
+  .team-slider__arrow:first-child:hover,
+  .team-slider__arrow:last-child:hover {
+    transform: none;
+  }
+
+  .team-card {
+    grid-template-columns: 39% minmax(0, 1fr);
+    width: 100cqw;
+    height: min(56cqh, 100cqw * 0.92);
+    border-radius: 9px;
+  }
+
+  .team-card__info {
+    padding: 14px 13px;
+  }
+
+  .team-card__meta {
+    gap: 4px 8px;
+    letter-spacing: 1px;
+  }
+
+  .team-card__department {
+    padding-left: 8px;
+  }
+
+  .team-card__role {
+    letter-spacing: 1px;
+  }
+
+  .team-card__bio {
+    font-size: clamp(9.5px, 2.7cqi, 11px);
+    line-height: 1.55;
+    -webkit-line-clamp: 6;
+    line-clamp: 6;
+  }
+
+  .team-card__placeholder svg {
+    width: 26px;
+    height: 26px;
+  }
+}
+
+/* Short desktop screens: compress, never introduce extra scroll. */
+@media (max-height: 680px) and (min-width: 701px) {
+  .team-slider {
+    padding-top: 15px;
+    padding-bottom: 18px;
+  }
+
+  .team-slider__intro {
+    gap: 22px;
+  }
+
+  .team-card {
+    height: 60cqh;
+  }
+}
+
+/* Reduced motion: no sliding or tilting travel — cards swap with a short cross-fade. */
+@media (prefers-reduced-motion: reduce) {
+  .team-card,
+  .team-card__info > *,
+  .team-card__image {
+    transition: opacity 200ms ease !important;
+    transition-delay: 0ms !important;
+    animation: none !important;
+  }
+
+  .team-slider__count-current > span {
+    animation: none !important;
+  }
+}

@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { motion } from "motion/react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useLanguage } from "../context/language-context";
 
 const projects = [
   { id: "01", category: "MUSIC & CULTURE", type: "Documentary / Music", image: "/projects/project-01.jpg", fallback: "#34233b" },

@@ -2,43 +2,46 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { MoreVertical, X } from "lucide-react";
-
-const navigation = [
-  { label: "HOME", href: "/" },
-  { label: "ABOUT US", href: "/about" },
-  { label: "PROJECTS", href: "#projects" }, // Changed from /#projects
-  { label: "CONTACT", href: "#contact" },   // Changed from /#contact
-];
+import { Menu, X } from "lucide-react";
+import LanguageSwitcher from "./language-switcher"; // Add this
+import { useLanguage } from "../context/language-context"; // Add this
 
 export default function SiteHeader() {
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { t } = useLanguage(); // Get translations
+  const headerRef = useRef<HTMLElement>(null);
 
+  const navigation = [
+    { label: t.home, href: "/" },
+    { label: t.about, href: "/about" },
+    { label: t.projects, href: "/#projects" },
+    { label: t.contact, href: "/#contact" },
+  ];
+
+  // Close the mobile menu with Escape or a tap outside the header.
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!isMenuOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setMenuOpen(false);
+      if (event.key === "Escape") setIsMenuOpen(false);
+    };
+    const handlePointerDown = (event: PointerEvent) => {
+      if (!headerRef.current?.contains(event.target as Node)) setIsMenuOpen(false);
     };
 
     document.addEventListener("keydown", handleKeyDown);
-    return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [menuOpen]);
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => {
+      document.removeEventListener("keydown", handleKeyDown);
+      document.removeEventListener("pointerdown", handlePointerDown);
+    };
+  }, [isMenuOpen]);
 
   return (
-    <header className="site-header">
-      <Link href="/" className="brand-mark" aria-label="SIGNED MEDIA home">
-        <Image
-          src="/projects/signed-media-logo.png"
-          alt="SIGNED MEDIA"
-          width={260}
-          height={90}
-          priority
-          className="brand-logo"
-        />
-      </Link>
+    <header className="site-header" ref={headerRef}>
+      {/* ... keep your existing logo ... */}
 
       <nav className="desktop-nav" aria-label="Main navigation">
         {navigation.map((item) => (
@@ -46,25 +49,24 @@ export default function SiteHeader() {
             {item.label}
           </Link>
         ))}
+        {/* Add the language switcher here */}
+        <LanguageSwitcher />
       </nav>
 
+      {/* Hamburger menu — only visible on small screens (see .mobile-menu-button in globals.css). */}
       <button
         type="button"
         className="mobile-menu-button"
-        aria-label={menuOpen ? "Close navigation" : "Open navigation"}
-        aria-expanded={menuOpen}
+        aria-label={isMenuOpen ? "Close navigation" : "Open navigation"}
+        aria-expanded={isMenuOpen}
         aria-controls="mobile-site-navigation"
-        onClick={() => setMenuOpen((open) => !open)}
+        onClick={() => setIsMenuOpen((open) => !open)}
       >
-        {menuOpen ? (
-          <X size={18} strokeWidth={1.6} />
-        ) : (
-          <MoreVertical size={19} strokeWidth={1.6} />
-        )}
+        {isMenuOpen ? <X size={18} strokeWidth={1.6} /> : <Menu size={18} strokeWidth={1.6} />}
       </button>
 
       <AnimatePresence>
-        {menuOpen && (
+        {isMenuOpen && (
           <motion.nav
             id="mobile-site-navigation"
             className="mobile-nav"
@@ -75,14 +77,13 @@ export default function SiteHeader() {
             transition={{ duration: 0.18 }}
           >
             {navigation.map((item) => (
-              <Link
-                key={item.label}
-                href={item.href}
-                onClick={() => setMenuOpen(false)}
-              >
+              <Link key={item.label} href={item.href} onClick={() => setIsMenuOpen(false)}>
                 {item.label}
               </Link>
             ))}
+            <div className="mobile-nav__languages">
+              <LanguageSwitcher />
+            </div>
           </motion.nav>
         )}
       </AnimatePresence>
